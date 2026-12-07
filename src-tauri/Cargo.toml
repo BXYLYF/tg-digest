@@ -1,0 +1,57 @@
+[package]
+name = "tg-digest"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "tg_digest_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Telegram 客户端（用你自己的账号登录）
+grammers-client = { version = "0.12", features = ["proxy"] }
+grammers-mtsender = { version = "0.12", features = ["proxy"] }
+# 不用它自带的 SQLite 存储，登录状态由我们自己加密保存
+grammers-session = { version = "0.12", default-features = false, features = ["serde"] }
+grammers-tl-types = "0.12"
+# 异步运行时（Tauri 内部也用它）
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process"] }
+# 扫码登录：生成二维码图片
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+base64 = "0.22"
+thiserror = "2"
+log = "0.4"
+# 本地数据库（存群消息和摘要），SQLite 直接编进程序里，不用另外安装
+rusqlite = { version = "0.37", features = ["bundled"] }
+# 时间：按本地时区算“每天 17:00”
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# 托盘常驻 / 开机自启 / 防止同时打开两个
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+# Windows 自带的数据加密（DPAPI），只有当前 Windows 账号能解密
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
